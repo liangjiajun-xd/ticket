@@ -4,7 +4,7 @@ import { Image } from 'react-bootstrap'
 import { getGravatarHash } from '../lib/common'
 
 // or https://www.gravatar.com/avatar
-const GRAVATAR_URL = window.GRAVATAR_URL || 'https://gravatar.tapglb.com/avatar'
+const GRAVATAR_URL = window.GRAVATAR_URL || 'https://gravatar.lncldglobal.com/avatar'
 
 export function Avatar({ user, height = 16, width = 16 }) {
   const url = React.useMemo(() => {
