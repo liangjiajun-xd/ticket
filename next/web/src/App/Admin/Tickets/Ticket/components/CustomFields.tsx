@@ -89,9 +89,11 @@ export function CustomFields({
         const { previewTemplate, id } = field;
         const value = values[id]?.value;
         const defaultContent = renderDefaultContent(field, value, values[id]?.files);
-        const useDefaultContent = !previewTemplate && isGameField(field) && defaultContent;
+        const useDefaultContent =
+          defaultContent &&
+          (!previewTemplate || (isGameField(field) && isGameIdObjectValue(value)));
         const DEFAULT_CONTENT_PLACEHOLDER = '#DEFAULT#';
-        if (previewTemplate) {
+        if (previewTemplate && !useDefaultContent) {
           const showPreviewAnyway = previewTemplate.startsWith('!');
           if (showPreviewAnyway || value !== undefined) {
             const template = showPreviewAnyway ? previewTemplate.slice(1) : previewTemplate;
@@ -259,6 +261,25 @@ function getGameId(value: any): string | undefined {
   ) {
     return formatGameId(value.id);
   }
+}
+
+function isGameIdObjectValue(value: any) {
+  if (value && typeof value === 'object') {
+    return typeof value.id === 'string' || typeof value.id === 'number';
+  }
+  if (typeof value === 'string') {
+    try {
+      const parsedValue = JSON.parse(value);
+      return (
+        parsedValue &&
+        typeof parsedValue === 'object' &&
+        (typeof parsedValue.id === 'string' || typeof parsedValue.id === 'number')
+      );
+    } catch (error) {
+      return false;
+    }
+  }
+  return false;
 }
 
 function formatGameId(value: string | number): string | undefined {
