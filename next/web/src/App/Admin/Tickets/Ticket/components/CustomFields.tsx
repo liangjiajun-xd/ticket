@@ -89,11 +89,10 @@ export function CustomFields({
         const { previewTemplate, id } = field;
         const value = values[id]?.value;
         const defaultContent = renderDefaultContent(field, value, values[id]?.files);
-        const useDefaultContent =
-          defaultContent &&
-          (!previewTemplate || (isGameField(field) && isGameIdObjectValue(value)));
+        const previewValue = getPreviewValue(field, value);
+        const useDefaultContent = !previewTemplate && isGameField(field) && defaultContent;
         const DEFAULT_CONTENT_PLACEHOLDER = '#DEFAULT#';
-        if (previewTemplate && !useDefaultContent) {
+        if (previewTemplate) {
           const showPreviewAnyway = previewTemplate.startsWith('!');
           if (showPreviewAnyway || value !== undefined) {
             const template = showPreviewAnyway ? previewTemplate.slice(1) : previewTemplate;
@@ -107,7 +106,11 @@ export function CustomFields({
                 )}
               >
                 {template.startsWith(DEFAULT_CONTENT_PLACEHOLDER) && defaultContent}
-                <CustomFieldPreview template={templateWithoutDefault} value={value} user={user} />
+                <CustomFieldPreview
+                  template={templateWithoutDefault}
+                  value={previewValue}
+                  user={user}
+                />
                 {template.endsWith(DEFAULT_CONTENT_PLACEHOLDER) && defaultContent}
               </ErrorBoundary>
             );
@@ -263,28 +266,16 @@ function getGameId(value: any): string | undefined {
   }
 }
 
-function isGameIdObjectValue(value: any) {
-  if (value && typeof value === 'object') {
-    return typeof value.id === 'string' || typeof value.id === 'number';
-  }
-  if (typeof value === 'string') {
-    try {
-      const parsedValue = JSON.parse(value);
-      return (
-        parsedValue &&
-        typeof parsedValue === 'object' &&
-        (typeof parsedValue.id === 'string' || typeof parsedValue.id === 'number')
-      );
-    } catch (error) {
-      return false;
-    }
-  }
-  return false;
-}
-
 function formatGameId(value: string | number): string | undefined {
   const id = String(value);
   return /^\d+$/.test(id) ? id : undefined;
+}
+
+function getPreviewValue(field: CustomField, value: any) {
+  if (!isGameField(field)) {
+    return value;
+  }
+  return getGameId(value) ?? value;
 }
 
 function formatFieldValue(value: any) {
